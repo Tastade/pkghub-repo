@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build and validate the archive
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apt-utils dpkg-dev xz-utils gnupg shellcheck
+
+      - name: Lint shell sources
+        run: make lint
+
+      - name: Build and validate against a throw-away apt instance
+        run: make test
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkghub-archive
+          path: dist/

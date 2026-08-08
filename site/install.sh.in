@@ -1,0 +1,38 @@
+#!@TERMUX_PREFIX@/bin/env bash
+# @REPO_LABEL@ — one line installer for Termux.
+#
+#   curl -fsSL @REPO_URL@/install.sh | bash
+#
+# It downloads the pkghub-repo configurator package and installs it; the
+# package itself registers the mirror, installs the signing key and refreshes
+# the apt index.
+
+set -euo pipefail
+
+MIRROR="${PKGHUB_MIRROR:-@REPO_URL@}"
+PREFIX="${PREFIX:-@TERMUX_PREFIX@}"
+DEB_URL="$MIRROR/pkghub-repo-latest.deb"
+
+c() { [ -t 1 ] && printf '\033[%sm' "$1" || true; }
+info() { c '1;36'; printf '==> '; c '0'; printf '%s\n' "$*"; }
+die()  { c '1;31'; printf '[x] '; c '0'; printf '%s\n' "$*" >&2; exit 1; }
+
+[ -d "$PREFIX" ] || die "Termux prefix $PREFIX not found — this installer is for Termux."
+command -v apt >/dev/null 2>&1 || die "apt is not available"
+
+for tool in curl dpkg; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    info "installing missing dependency: $tool"
+    pkg install -y "$tool" >/dev/null
+  }
+done
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+info "downloading $DEB_URL"
+curl -fsSL "$DEB_URL" -o "$tmp/pkghub-repo.deb" ||
+  die "download failed — is $MIRROR reachable?"
+
+info "installing the configurator package"
+apt install -y "$tmp/pkghub-repo.deb"
