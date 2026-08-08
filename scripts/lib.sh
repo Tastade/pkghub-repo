@@ -10,6 +10,13 @@ BUILD_DIR="${PKGHUB_BUILD_DIR:-$ROOT_DIR/.build}"
 # shellcheck source=../repo.conf
 source "$ROOT_DIR/repo.conf"
 
+# Reproducible builds: without a fixed timestamp every rebuild produces new
+# .deb checksums and therefore a completely new Release file.
+if [ -z "${SOURCE_DATE_EPOCH:-}" ]; then
+  SOURCE_DATE_EPOCH="$(git -C "$ROOT_DIR" log -1 --pretty=%ct 2>/dev/null || date -u +%s)"
+  export SOURCE_DATE_EPOCH
+fi
+
 log()  { printf '\033[1;36m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[!]\033[0m %s\n' "$*" >&2; }
 die()  { printf '\033[1;31m[x]\033[0m %s\n' "$*" >&2; exit 1; }
@@ -48,7 +55,12 @@ export SIGNED_BY_OPTION
 # Export the archive public key so it can be shipped inside the configurator
 # package and published next to the archive.
 export_pubkey() {
-  [ -n "${GPG_KEY_ID:-}" ] || return 0
+  if [ -z "${GPG_KEY_ID:-}" ]; then
+    # Never leave a key of a previous signed build next to an unsigned archive:
+    # it would end up inside the configurator package.
+    rm -f "$DIST_DIR/pkghub-archive-keyring.gpg" "$DIST_DIR/pkghub.asc"
+    return 0
+  fi
   need gpg
   mkdir -p "$DIST_DIR"
   gpg --batch --yes --export "$GPG_KEY_ID" > "$DIST_DIR/pkghub-archive-keyring.gpg"

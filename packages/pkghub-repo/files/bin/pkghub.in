@@ -9,12 +9,15 @@ CONF_FILE="$CONF_DIR/pkghub.conf"
 LIST_FILE="$PREFIX/etc/apt/sources.list.d/pkghub.list"
 KEYRING="$PREFIX/share/pkghub/pkghub-archive-keyring.gpg"
 
+# An explicit environment override wins over the saved configuration.
+ENV_MIRROR="${PKGHUB_MIRROR:-}"
+
 # shellcheck source=/dev/null
 [ -r "$ENV_FILE" ] && . "$ENV_FILE"
 # shellcheck source=/dev/null
 [ -r "$CONF_FILE" ] && . "$CONF_FILE"
 
-MIRROR="${PKGHUB_MIRROR:-$PKGHUB_DEFAULT_MIRROR}"
+MIRROR="${ENV_MIRROR:-${PKGHUB_MIRROR:-$PKGHUB_DEFAULT_MIRROR}}"
 SUITE="${PKGHUB_SUITE:-$PKGHUB_DEFAULT_SUITE}"
 COMPONENTS="${PKGHUB_COMPONENTS:-$PKGHUB_DEFAULT_COMPONENTS}"
 OPTIONS="${PKGHUB_SOURCE_OPTIONS:-}"
@@ -71,7 +74,8 @@ cmd_disable() {
 
 cmd_update() {
   info "refreshing package index"
-  if apt-get update -o Dir::Etc::sourcelist="sources.list.d/pkghub.list" \
+  if apt-get update -o Dir::Etc="$PREFIX/etc/apt" \
+       -o Dir::Etc::sourcelist="sources.list.d/pkghub.list" \
        -o Dir::Etc::sourceparts="-" -o APT::Get::List-Cleanup="0"; then
     ok "index up to date"
   else
@@ -126,8 +130,8 @@ cmd_doctor() {
 }
 
 cmd_packages() {
-  indexes=$(apt-get indextargets --format '$(FILENAME) $(REPO_URI)' \
-              "Created-By: Packages" 2>/dev/null |
+  indexes=$(apt-get indextargets -o Dir::Etc="$PREFIX/etc/apt" \
+              --format '$(FILENAME) $(REPO_URI)' "Created-By: Packages" 2>/dev/null |
             awk -v m="$MIRROR" 'index($2, m) == 1 { print $1 }')
   if [ -z "$indexes" ]; then
     warn "no index for $MIRROR — run: pkghub update"
