@@ -1,0 +1,3 @@
+#!@TERMUX_PREFIX@/bin/sh
+printf 'Hello from @REPO_LABEL@!\n'
+printf 'Mirror: @REPO_URL@ (@REPO_SUITE@/@REPO_COMPONENTS@)\n'

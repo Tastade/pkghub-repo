@@ -1,0 +1,18 @@
+Package: pkghub-repo
+Version: @VERSION@
+Architecture: all
+Maintainer: @REPO_MAINTAINER@
+Homepage: @REPO_HOMEPAGE@
+Section: utils
+Priority: optional
+Depends: apt, gnupg
+Description: @REPO_NAME@ APT mirror configuration for Termux
+ Installs and activates the @REPO_LABEL@ as an apt source.
+ .
+ The package registers @REPO_URL@ in
+ $PREFIX/etc/apt/sources.list.d/pkghub.list, installs the archive signing
+ key and refreshes the package index, so the mirror is ready to use right
+ after installation.
+ .
+ It also ships the "pkghub" helper command to enable, disable, inspect or
+ re-point the mirror at any time.

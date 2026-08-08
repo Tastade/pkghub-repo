@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@REPO_NAME@ — Termux APT mirror</title>
+<meta name="description" content="@REPO_DESCRIPTION@">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#128230;</text></svg>">
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --line: #26303d;
+    --fg: #e6edf3; --muted: #8b949e; --accent: #4ade80; --accent2: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.6 ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px 80px; }
+  header { padding: 72px 0 40px; border-bottom: 1px solid var(--line); }
+  .logo { font: 700 14px/1 ui-monospace, monospace; color: var(--accent);
+          letter-spacing: .18em; text-transform: uppercase; }
+  h1 { margin: 14px 0 8px; font-size: clamp(30px, 6vw, 44px); letter-spacing: -.02em; }
+  .tag { color: var(--muted); margin: 0; font-size: 18px; }
+  .badges { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge { border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+           border-radius: 999px; padding: 4px 12px; font-size: 13px; }
+  .badge b { color: var(--fg); font-weight: 600; }
+  h2 { margin: 44px 0 12px; font-size: 20px; }
+  p { color: var(--muted); }
+  pre {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px 18px; overflow-x: auto; color: var(--fg);
+    font: 14px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  pre .c { color: var(--muted); }
+  pre .p { color: var(--accent); }
+  code { font-family: ui-monospace, monospace; color: var(--accent2); }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line);
+           font-size: 14px; }
+  th { color: var(--muted); font-weight: 600; }
+  td code { color: var(--fg); }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .card h3 { margin: 0 0 6px; font-size: 15px; }
+  .card p { margin: 0; font-size: 14px; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line);
+           color: var(--muted); font-size: 14px; display: flex; gap: 16px; flex-wrap: wrap; }
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">@REPO_NAME@</div>
+    <h1>Termux APT mirror</h1>
+    <p class="tag">@REPO_DESCRIPTION@ — one command to connect, managed by a real Debian package.</p>
+    <div class="badges">
+      <span class="badge">suite <b>@REPO_SUITE@</b></span>
+      <span class="badge">component <b>@REPO_COMPONENTS@</b></span>
+      <span class="badge">arch <b>aarch64 · arm · i686 · x86_64 · all</b></span>
+      <span class="badge">configurator <b>v@VERSION@</b></span>
+    </div>
+  </header>
+
+  <h2>Install</h2>
+  <pre><span class="p">$</span> curl -fsSL @REPO_URL@/install.sh | bash</pre>
+  <p>Prefer doing it by hand? Download the configurator and let apt install it:</p>
+  <pre><span class="p">$</span> curl -fLO @REPO_URL@/pkghub-repo-latest.deb
+<span class="p">$</span> apt install ./pkghub-repo-latest.deb</pre>
+  <p>
+    Installing the package registers the mirror in
+    <code>$PREFIX/etc/apt/sources.list.d/pkghub.list</code>, installs the archive
+    signing key and runs <code>apt update</code> for this source — after that
+    <code>pkg install &lt;name&gt;</code> just works.
+  </p>
+
+  <h2>Verify</h2>
+  <pre><span class="p">$</span> pkghub status
+<span class="p">$</span> pkghub doctor
+<span class="p">$</span> pkg install hello-pkghub &amp;&amp; hello-pkghub</pre>
+
+  <h2>The pkghub command</h2>
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>pkghub enable</code></td><td>register the mirror in apt sources</td></tr>
+    <tr><td><code>pkghub disable</code></td><td>remove the mirror from apt sources</td></tr>
+    <tr><td><code>pkghub update</code></td><td>refresh the index of this mirror only</td></tr>
+    <tr><td><code>pkghub status</code></td><td>show mirror, suite, keyring and state</td></tr>
+    <tr><td><code>pkghub mirror &lt;url&gt;</code></td><td>switch to another mirror URL</td></tr>
+    <tr><td><code>pkghub packages</code></td><td>list packages served by the mirror</td></tr>
+    <tr><td><code>pkghub doctor</code></td><td>diagnose configuration and connectivity</td></tr>
+  </table>
+
+  <h2>Archive layout</h2>
+  <div class="grid">
+    <div class="card"><h3>dists/@REPO_SUITE@/Release</h3><p>Signed index of the suite (InRelease + Release.gpg).</p></div>
+    <div class="card"><h3>dists/@REPO_SUITE@/@REPO_COMPONENTS@/binary-&lt;arch&gt;/</h3><p>Per-architecture Packages index (plain, gz, xz).</p></div>
+    <div class="card"><h3>pool/@REPO_COMPONENTS@/</h3><p>The <code>.deb</code> files themselves.</p></div>
+    <div class="card"><h3>pkghub.asc</h3><p>Public signing key of the archive.</p></div>
+  </div>
+
+  <h2>Manual apt source</h2>
+  <pre><span class="c"># $PREFIX/etc/apt/sources.list.d/pkghub.list</span>
+deb @SIGNED_BY@ @REPO_URL@ @REPO_SUITE@ @REPO_COMPONENTS@</pre>
+
+  <footer>
+    <a href="@REPO_HOMEPAGE@">Source code</a>
+    <a href="@REPO_URL@/pkghub.asc">Signing key</a>
+    <a href="@REPO_URL@/dists/@REPO_SUITE@/Release">Release file</a>
+    <span>Maintained by @REPO_MAINTAINER@</span>
+  </footer>
+</div>
+</body>
+</html>

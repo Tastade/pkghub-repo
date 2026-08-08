@@ -1,0 +1,13 @@
+#!@TERMUX_PREFIX@/bin/sh
+# Deactivate the mirror before the package is removed.
+set -e
+
+PREFIX="${PREFIX:-@TERMUX_PREFIX@}"
+
+case "${1:-remove}" in
+  remove|purge)
+    [ -x "$PREFIX/bin/pkghub" ] && "$PREFIX/bin/pkghub" disable || true
+    ;;
+esac
+
+exit 0

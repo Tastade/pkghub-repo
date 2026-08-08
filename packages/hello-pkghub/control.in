@@ -1,0 +1,11 @@
+Package: hello-pkghub
+Version: 1.0.0
+Architecture: all
+Maintainer: @REPO_MAINTAINER@
+Homepage: @REPO_HOMEPAGE@
+Section: utils
+Priority: optional
+Description: Smoke-test package served by the @REPO_NAME@ mirror
+ Prints a short confirmation message. It exists so that users (and CI) can
+ verify end to end that the mirror is reachable, trusted and installable
+ with "pkg install hello-pkghub".

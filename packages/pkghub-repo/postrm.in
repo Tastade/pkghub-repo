@@ -1,0 +1,17 @@
+#!@TERMUX_PREFIX@/bin/sh
+# Clean up leftovers of the @REPO_LABEL@ configuration.
+set -e
+
+PREFIX="${PREFIX:-@TERMUX_PREFIX@}"
+
+case "${1:-remove}" in
+  purge)
+    rm -f "$PREFIX/etc/apt/sources.list.d/pkghub.list"
+    rm -rf "$PREFIX/etc/pkghub"
+    ;;
+  remove)
+    rm -f "$PREFIX/etc/apt/sources.list.d/pkghub.list"
+    ;;
+esac
+
+exit 0
